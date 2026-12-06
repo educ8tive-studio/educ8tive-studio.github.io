@@ -6,15 +6,22 @@
   <meta name="description" content="Browse Educ8tive Studio's Christmas classroom resources and Bible lessons.">
   <title>Christmas Products | Educ8tive Studio</title>
   <style>
+    @font-face {
+      font-family: "superchips";
+      src: url("https://educ8tive-studio.github.io/superchips.ttf") format("truetype");
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light;
-      --green: #174b3a;
+      --blue: #002646;
+      --sky: #27abbf;
       --red: #a42e3b;
       --gold: #d5a63b;
-      --paper: #fffaf0;
+      --paper: #f4fbfc;
       --ink: #26332e;
       --muted: #5d6b64;
-      --border: #ded7c7;
+      --border: #c8dde1;
     }
 
     * { box-sizing: border-box; }
@@ -24,20 +31,20 @@
       min-height: 100vh;
       background: var(--paper);
       color: var(--ink);
-      font: 1rem/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font: 1rem/1.6 Arial, Helvetica, sans-serif;
     }
 
     header {
       padding: 3rem 1.25rem;
       border-bottom: 4px solid var(--gold);
-      background: var(--green);
+      background: var(--blue);
       color: white;
       text-align: center;
     }
 
     header h1 {
       margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "superchips", Georgia, "Times New Roman", serif;
       font-size: clamp(2.25rem, 6vw, 3.5rem);
       line-height: 1.1;
     }
@@ -64,7 +71,7 @@
       flex-direction: column;
       padding: 1.5rem;
       border: 1px solid var(--border);
-      border-top: 5px solid var(--red);
+      border-top: 5px solid var(--sky);
       border-radius: 0.5rem;
       background: white;
       box-shadow: 0 0.25rem 0.75rem rgb(38 51 46 / 8%);
@@ -72,8 +79,8 @@
 
     .product h2 {
       margin: 0 0 0.5rem;
-      color: var(--green);
-      font-family: Georgia, "Times New Roman", serif;
+      color: var(--blue);
+      font-family: "superchips", Georgia, "Times New Roman", serif;
       font-size: 1.35rem;
       line-height: 1.25;
     }
@@ -104,16 +111,16 @@
       display: inline-block;
       margin-top: 2rem;
       padding: 0.75rem 1.1rem;
-      border: 2px solid var(--green);
+      border: 2px solid var(--blue);
       border-radius: 0.35rem;
-      background: var(--green);
+      background: var(--blue);
       color: white;
       text-decoration: none;
     }
 
     .store-link:hover {
       background: white;
-      color: var(--green);
+      color: var(--blue);
       text-decoration: none;
     }
 
