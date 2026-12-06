@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Bible Lessons</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var grade = (params.get('grade') || params.get('grades') || '1-3').toLowerCase();
+      var pages = {
+        '1-3': 'grades-1-3.html',
+        'grades-1-3': 'grades-1-3.html',
+        '3-6': 'grades-3-6.html',
+        'grades-3-6': 'grades-3-6.html'
+      };
+      var page = pages[grade];
+
+      if (page) {
+        window.location.replace(new URL(page, window.location.href).toString());
+      } else {
+        window.addEventListener('DOMContentLoaded', function () {
+          document.getElementById('message').textContent =
+            'Please choose a grade range: add ?grade=1-3 or ?grade=3-6 to this URL.';
+        });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <p id="message">Redirecting to the Christmas Bible lesson page…</p>
+</body>
+</html>
