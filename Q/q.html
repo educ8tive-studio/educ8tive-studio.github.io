@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product and Grade Redirect</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var product = (params.get('product') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+      var grade = (params.get('grade') || params.get('grades') || '').trim().toLowerCase().replace(/^grades?-?/, '');
+      var destinations = {
+        'adam-eve': ['1-3', '3-6'],
+        'creation': ['1-3', '3-6'],
+        'christmas': ['1-3', '3-6'],
+        'esther': ['1-3', '3-6'],
+        'gideon': ['1-3', '3-6'],
+        'joseph': ['1-3', '3-6'],
+        'noah': ['3-6'],
+        'ruth': ['1-3', '3-6'],
+        'the-fall': ['1-3', '3-6']
+      };
+      var supportedGrades = destinations[product];
+
+      if (supportedGrades && supportedGrades.indexOf(grade) !== -1) {
+        window.location.replace('./' + product + '/grades-' + grade + '.html');
+      } else {
+        window.addEventListener('DOMContentLoaded', function () {
+          document.getElementById('message').textContent =
+            'Product or grade not recognized. Use a URL like ?product=Christmas&grade=1-3.';
+        });
+      }
+    })();
+  </script>
+</head>
+<body>
+  <p id="message">Finding the product and grade…</p>
+</body>
+</html>
