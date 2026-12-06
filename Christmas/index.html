@@ -1,4 +1,4 @@
-<!doctype html>
+<!doctype>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -8,24 +8,29 @@
   <style>
     :root {
       color-scheme: light;
-      --evergreen: #174b3a;
-      --berry: #a42e3b;
-      --cream: #fffaf0;
+      --green: #174b3a;
+      --red: #a42e3b;
+      --gold: #d5a63b;
+      --paper: #fffaf0;
       --ink: #26332e;
+      --muted: #5d6b64;
+      --border: #ded7c7;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--cream);
+      min-height: 100vh;
+      background: var(--paper);
       color: var(--ink);
       font: 1rem/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     header {
-      padding: 3.5rem 1.25rem;
-      background: var(--evergreen);
+      padding: 3rem 1.25rem;
+      border-bottom: 4px solid var(--gold);
+      background: var(--green);
       color: white;
       text-align: center;
     }
@@ -33,14 +38,19 @@
     header h1 {
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      font-size: clamp(2.25rem, 6vw, 3.5rem);
+      line-height: 1.1;
     }
 
-    header p { margin: 0.75rem auto 0; max-width: 38rem; }
+    header p {
+      max-width: 38rem;
+      margin: 0.75rem auto 0;
+      color: #edf4f0;
+    }
 
     main {
       width: min(100% - 2rem, 58rem);
-      margin: 2.5rem auto;
+      margin: 3rem auto;
     }
 
     .products {
@@ -50,42 +60,79 @@
     }
 
     .product {
+      display: flex;
+      flex-direction: column;
       padding: 1.5rem;
-      border: 1px solid #e6dfd0;
-      border-top: 4px solid var(--berry);
-      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--red);
+      border-radius: 0.5rem;
       background: white;
-      box-shadow: 0 0.25rem 1rem rgb(38 51 46 / 6%);
+      box-shadow: 0 0.25rem 0.75rem rgb(38 51 46 / 8%);
     }
 
     .product h2 {
       margin: 0 0 0.5rem;
-      color: var(--evergreen);
+      color: var(--green);
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
+      line-height: 1.25;
     }
 
-    .product p { margin: 0 0 1rem; }
+    .product p {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+    }
 
-    a { color: #842532; font-weight: 650; }
-    a:focus-visible { outline: 3px solid #d5a63b; outline-offset: 3px; }
+    .product a {
+      align-self: flex-start;
+      margin-top: auto;
+    }
+
+    a {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    a:hover { text-decoration-thickness: 2px; }
+
+    a:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
 
     .store-link {
       display: inline-block;
       margin-top: 2rem;
       padding: 0.75rem 1.1rem;
-      border-radius: 0.4rem;
-      background: var(--evergreen);
+      border: 2px solid var(--green);
+      border-radius: 0.35rem;
+      background: var(--green);
       color: white;
       text-decoration: none;
     }
 
-    .store-link:hover { background: #103a2d; }
+    .store-link:hover {
+      background: white;
+      color: var(--green);
+      text-decoration: none;
+    }
 
     footer {
       padding: 1.5rem 1rem;
-      color: #53625b;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
       text-align: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .product, .store-link { transition: 160ms ease; }
+      .store-link:hover { transform: translateY(-1px); }
+    }
+
+    @media (max-width: 36rem) {
+      header { padding: 2.25rem 1rem; }
+      main { width: min(100% - 1.5rem, 58rem); margin: 2rem auto; }
+      .store-link { width: 100%; text-align: center; }
     }
   </style>
 </head>
