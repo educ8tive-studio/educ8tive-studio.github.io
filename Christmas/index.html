@@ -35,22 +35,6 @@
       font: 1rem/1.6 Arial, Helvetica, sans-serif;
     }
 
-    .navbar {
-      background: white;
-      border-bottom: 3px solid var(--sky);
-      padding: 0.75rem 1.25rem;
-    }
-
-    .nav-container {
-      width: min(100%, 58rem);
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
     .brand-link {
       display: inline-flex;
       align-items: center;
@@ -73,14 +57,14 @@
     }
 
     .nav-links a {
-      color: var(--blue);
+      color: white;
       text-decoration: none;
       font-weight: 700;
-      font-family:"superchips";
+      font-family: "superchips", Arial, sans-serif;
     }
 
     .nav-links a:hover {
-      color: var(--red);
+      color: var(--gold);
       text-decoration: underline;
       text-decoration-thickness: 2px;
     }
@@ -92,6 +76,18 @@
       color: white;
       text-align: center;
     }
+
+    .header-row {
+      width: min(100%, 70rem);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .header-row .brand-link { justify-self: start; }
+    .header-row .nav-links { justify-self: end; }
 
     header h1 {
       margin: 0;
@@ -158,6 +154,10 @@
       outline-offset: 3px;
     }
 
+    .nav-links a:focus-visible {
+      outline-color: white;
+    }
+
     .store-link {
       display: inline-block;
       margin-top: 2rem;
@@ -194,30 +194,44 @@
       .store-link:hover { transform: translateY(-1px); }
     }
 
+    @media (max-width: 48rem) {
+      .header-row {
+        grid-template-columns: auto 1fr;
+        gap: 1rem;
+      }
+      .header-row h1 { justify-self: end; }
+      .header-row .nav-links {
+        grid-column: 1 / -1;
+        justify-self: center;
+      }
+      .brand-logo { width: min(8rem, 30vw); }
+    }
+
     @media (max-width: 36rem) {
-      .nav-container { justify-content: center; }
       header { padding: 2.25rem 1rem; }
+      header h1 { font-size: clamp(1.8rem, 8vw, 2.5rem); }
       main { width: min(100% - 1.5rem, 58rem); margin: 2rem auto; }
       .products { grid-template-columns: 1fr; }
       .store-link { width: 100%; text-align: center; }
+      .header-row { gap: 0.75rem; }
+      .header-row .nav-links { flex-wrap: wrap; justify-content: center; }
     }
   </style>
 </head>
 <body>
-  <nav class="navbar" aria-label="Main navigation">
-    <div class="nav-container">
-      <a class="brand-link" href="#">
+  <header>
+    <div class="header-row">
+      <a class="brand-link" href="https://educ8tive-studio.github.io/" aria-label="Educ8tive Studio home">
         <img class="brand-logo" src="https://educ8tive-studio.github.io/static/img/logomedium.png" alt="Educ8tive Studio">
       </a>
-      <ul class="nav-links">
-        <li><a href="#products">Products</a></li>
-        <li><a href="https://www.teacherspayteachers.com/store/educ8tive-studio">TpT Store</a></li>
-      </ul>
+      <h1>Christmas Products</h1>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="#products">Products</a></li>
+          <li><a href="https://www.teacherspayteachers.com/store/educ8tive-studio">TpT Store</a></li>
+        </ul>
+      </nav>
     </div>
-  </nav>
-
-  <header>
-    <h1>Christmas Products</h1>
     <p>Explore festive, classroom-ready resources from Educ8tive Studio.</p>
   </header>
 
