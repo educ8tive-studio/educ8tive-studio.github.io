@@ -35,19 +35,62 @@
       font: 1rem/1.6 Arial, Helvetica, sans-serif;
     }
 
+    .navbar {
+      background: white;
+      border-bottom: 3px solid var(--sky);
+      padding: 0.75rem 1.25rem;
+    }
+
+    .nav-container {
+      width: min(100%, 58rem);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: min(11rem, 45vw);
+      height: auto;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+      font-family:"superchips";
+    }
+
+    .nav-links a:hover {
+      color: var(--red);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
+
     header {
       padding: 3rem 1.25rem;
       border-bottom: 4px solid var(--gold);
       background: var(--blue);
       color: white;
       text-align: center;
-    }
-
-    .brand-logo {
-      display: block;
-      width: min(14rem, 70vw);
-      height: auto;
-      margin: 0 auto 1rem;
     }
 
     header h1 {
@@ -152,6 +195,7 @@
     }
 
     @media (max-width: 36rem) {
+      .nav-container { justify-content: center; }
       header { padding: 2.25rem 1rem; }
       main { width: min(100% - 1.5rem, 58rem); margin: 2rem auto; }
       .products { grid-template-columns: 1fr; }
@@ -160,14 +204,25 @@
   </style>
 </head>
 <body>
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="nav-container">
+      <a class="brand-link" href="#">
+        <img class="brand-logo" src="https://educ8tive-studio.github.io/static/img/logomedium.png" alt="Educ8tive Studio">
+      </a>
+      <ul class="nav-links">
+        <li><a href="#products">Products</a></li>
+        <li><a href="https://www.teacherspayteachers.com/store/educ8tive-studio">TpT Store</a></li>
+      </ul>
+    </div>
+  </nav>
+
   <header>
-    <img class="brand-logo" src="https://educ8tive-studio.github.io/static/img/logomedium.png" alt="Educ8tive Studio">
     <h1>Christmas Products</h1>
     <p>Explore festive, classroom-ready resources from Educ8tive Studio.</p>
   </header>
 
   <main>
-    <section class="products" aria-label="Christmas products">
+    <section id="products" class="products" aria-label="Christmas products">
       <article class="product">
         <h2>3D Christmas Nativity Scene</h2>
         <p>A printable nativity scene craft for exploring the Christmas story.</p>
@@ -193,7 +248,7 @@
       </article>
     </section>
 
-    <p><a class="store-link" href="https://www.teacherspayteachers.com/store/educ8tive-studio">Visit the Educ8tive Studio general store</a></p>
+    <p><a class="store-link" href="https://www.teacherspayteachers.com/store/educ8tive-studio">Visit the Educ8tive Studio store</a></p>
   </main>
 
   <footer>
