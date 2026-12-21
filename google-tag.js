@@ -27,12 +27,18 @@
   }
 
   function trackPageView() {
-    fetch('https://ipwho.is')
+    fetch('https://country.is')
       .then(function (response) {
         return response.json();
       })
       .then(function (data) {
-        sendAnalytics(data && data.success && data.country ? data.country : 'unknown');
+        if (data && data.country) {
+          // Converts 2-letter code like "AU" into full name "Australia" for Looker Studio
+          var regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+          sendAnalytics(regionNames.of(data.country));
+        } else {
+          sendAnalytics('unknown');
+        }
       })
       .catch(function () {
         sendAnalytics('unknown');
@@ -45,4 +51,5 @@
     trackPageView();
   }
 })(window, document);
+
 
