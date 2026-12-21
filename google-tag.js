@@ -27,16 +27,14 @@
   }
 
   function trackPageView() {
-    // Fetch vague country location first, then send data to Google Sheets
-    fetch('https://api.myip.com')
+    fetch('https://ipwho.is')
       .then(function (response) {
         return response.json();
       })
       .then(function (data) {
-        sendAnalytics(data && data.country ? data.country : 'unknown');
+        sendAnalytics(data && data.success && data.country ? data.country : 'unknown');
       })
       .catch(function () {
-        // Still log the page view even if myip.com is blocked or fails
         sendAnalytics('unknown');
       });
   }
