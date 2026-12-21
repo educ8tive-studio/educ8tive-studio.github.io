@@ -27,7 +27,7 @@
   }
 
   function trackPageView() {
-    fetch('https://country.is')
+    fetch('https://api.country.is')
       .then(function (response) {
         return response.json();
       })
