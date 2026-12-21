@@ -9,7 +9,6 @@
       var params = new URLSearchParams(rawSearch);
       params.forEach(function (value, key) {
         if (!tag) {
-          // Uses the value if ?utm=instagram, or falls back to the key if ?instagram
           tag = value || key;
         }
       });
@@ -20,20 +19,10 @@
       mode: 'no-cors',
       keepalive: true,
       body: JSON.stringify({
-        page: window.location.pathname, // Sends only '/' without '?whatever'
-        referrer: tag || document.referrer || 'direct' // Sends 'instagram'
+        page: window.location.pathname,
+        referrer: tag || document.referrer || 'direct'
       })
     }).catch(function () {});
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', trackPageView);
-  } else {
-    trackPageView();
-  }
-})(window, document);
-Page + window.location.hash);
-    }
   }
 
   if (document.readyState === 'loading') {
