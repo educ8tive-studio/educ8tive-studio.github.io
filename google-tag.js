@@ -7,7 +7,8 @@
       mode: 'no-cors',
       keepalive: true,
       body: JSON.stringify({
-        page: window.location.pathname
+        page: window.location.pathname + window.location.search,
+        referrer: document.referrer || 'Direct'
       })
     }).catch(function () {});
   }
