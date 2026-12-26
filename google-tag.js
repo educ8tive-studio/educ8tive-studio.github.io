@@ -1,5 +1,5 @@
 (function (window, document) {
-  var endpoint = 'https://script.google.com/macros/s/AKfycbxmjhpcUDTmLegvDSCJIxUP7LTy65t7cX0TB22RWtDW9SRZ1rQebwiF5drg4yBZsWN9/exec';
+  var endpoint = 'https://script.google.com/macros/s/AKfycbwgyYX_hhGw3haUtrWcu8JReVKwLDDvT_Pf2yUHzN3QfRtZRmunNowfe9EFKl21xZVt/exec';
 
   function sendAnalytics(locationData) {
     var rawSearch = window.location.search;
