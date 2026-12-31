@@ -14,24 +14,45 @@
     return 'facebook/instagram';
   }
 
-  function sendAnalytics(locationData) {
-    var rawSearch = window.location.search;
-    var tag = '';
+  function getSource(params) {
+    var metaClick = params.has('fbclid');
+    params.forEach(function (value) {
+      if (/^IwZXh0bg/i.test(value)) {
+        metaClick = true;
+      }
+    });
+    if (metaClick) return detectSpecificMetaPlatform();
+    if (params.has('gclid') || params.has('gbraid') || params.has('wbraid')) return 'google';
+    if (params.has('msclkid')) return 'bing';
+    if (params.has('igshid')) return 'instagram';
+    if (params.has('ttclid')) return 'tiktok';
+    if (params.has('li_fat_id')) return 'linkedin';
+    if (params.has('twclid')) return 'x';
+    if (params.has('sccid')) return 'snapchat';
+    if (params.has('epik')) return 'pinterest';
 
-    if (rawSearch) {
-      var params = new URLSearchParams(rawSearch);
-      params.forEach(function (value, key) {
-        if (!tag) {
-          if (key.toLowerCase() === 'fbclid' || /^IwZXh0bg/i.test(value)) {
-            tag = detectSpecificMetaPlatform();
-          } else {
-            tag = value || key;
-          }
+    var source = params.get('utm_source') || params.get('from') || params.get('source') || params.get('ref');
+    if (source) return source;
+
+    if (document.referrer) {
+      try {
+        var referrerHost = new URL(document.referrer).hostname.toLowerCase();
+        if (referrerHost !== window.location.hostname.toLowerCase() && /(^|\.)google\./.test(referrerHost)) {
+          return 'google';
         }
-      });
+        if (referrerHost !== window.location.hostname.toLowerCase()) {
+          return document.referrer;
+        }
+      } catch (e) {}
     }
 
-    var finalReferrer = tag || document.referrer || 'direct';
+    return 'direct';
+  }
+
+  function sendAnalytics(locationData) {
+    var params = new URLSearchParams(window.location.search);
+    var finalReferrer = getSource(params);
+    var via = params.get('via') || '';
 
     // Convert raw Meta referral URLs when no query parameter is present
     if (/instagram\.com|l\.instagram/i.test(finalReferrer)) {
@@ -47,12 +68,49 @@
       body: JSON.stringify({
         page: window.location.pathname,
         referrer: finalReferrer,
+        via: via,
         country: locationData.country || 'unknown',
         city: locationData.city || 'unknown',
         lat: locationData.latitude || 'unknown',
         lng: locationData.longitude || 'unknown'
       })
     }).catch(function () {});
+  }
+
+  if (!window.__viaTrackingInstalled) {
+    window.__viaTrackingInstalled = true;
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) {
+        return;
+      }
+
+      var destination;
+      try {
+        destination = new URL(link.href, window.location.href);
+      } catch (e) {
+        return;
+      }
+
+      if (destination.origin !== window.location.origin || destination.pathname === window.location.pathname) {
+        return;
+      }
+
+      var current = new URLSearchParams(window.location.search);
+      var source = getSource(current);
+      if (!destination.searchParams.has('utm_source')) {
+        destination.searchParams.set('utm_source', source);
+      }
+
+      var via = current.get('via') || '';
+      var page = window.location.pathname.replace(/^\/+/, '');
+      destination.searchParams.set('via', via ? via + ' > ' + page : page);
+      link.href = destination.toString();
+    });
   }
 
   function trackPageView() {

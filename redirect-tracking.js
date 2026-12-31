@@ -1,6 +1,6 @@
 (function () {
   function keepTrackingKey(key) {
-    return /^(utm_|fbclid|gclid|gbraid|wbraid|igshid|msclkid|dclid|ttclid|li_fat_id|twclid|sccid|epik|mc_|mkt_tok|ref|source|medium|campaign|content|term|keyword|from)$/i.test(key);
+    return /^(utm_|fbclid|gclid|gbraid|wbraid|igshid|msclkid|dclid|ttclid|li_fat_id|twclid|sccid|epik|mc_|mkt_tok|ref|source|medium|campaign|content|term|keyword|from|via)$/i.test(key);
   }
 
   function cleanSource(raw) {
@@ -96,8 +96,7 @@
     return 'direct';
   }
 
-  function redirect(destination) {
-    var target = new URL(destination, window.location.href);
+  function addNavigationTracking(target) {
     var current = new URLSearchParams(window.location.search);
     var sourceKeys = { utm_source: true, ref: true, source: true, from: true };
     var aliases = {
@@ -136,8 +135,43 @@
       target.searchParams.set('from', detected);
     }
 
+    if (target.origin === window.location.origin && target.pathname !== window.location.pathname) {
+      var via = current.get('via') || '';
+      var page = window.location.pathname.replace(/^\/+/, '');
+      target.searchParams.set('via', via ? via + ' > ' + page : page);
+    }
+    return target;
+  }
+
+  function redirect(destination) {
+    var target = addNavigationTracking(new URL(destination, window.location.href));
     window.location.replace(target.toString());
   }
 
   window.redirect = redirect;
+
+  if (!window.__viaTrackingInstalled) {
+    window.__viaTrackingInstalled = true;
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) {
+        return;
+      }
+
+      var destination;
+      try {
+        destination = new URL(link.href, window.location.href);
+      } catch (e) {
+        return;
+      }
+
+      if (destination.origin === window.location.origin && destination.pathname !== window.location.pathname) {
+        link.href = addNavigationTracking(destination).toString();
+      }
+    });
+  }
 })();
