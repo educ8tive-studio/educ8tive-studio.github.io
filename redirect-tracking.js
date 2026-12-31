@@ -66,7 +66,14 @@
     if (params.has('sccid')) return 'snapchat';
     if (params.has('epik')) return 'pinterest';
 
-    // 2. Referrer domain cleaned to bare name
+    // 2. Explicit source parameters
+    var sourceKeys = ['utm_source', 'from', 'source', 'ref'];
+    for (var i = 0; i < sourceKeys.length; i++) {
+      var source = params.get(sourceKeys[i]);
+      if (source) return cleanSource(source);
+    }
+
+    // 3. Referrer domain cleaned to bare name
     if (document.referrer) {
       try {
         var refHost = new URL(document.referrer).hostname.replace(/^www\./, '').toLowerCase();
@@ -77,7 +84,7 @@
       } catch (e) {}
     }
 
-    // 3. In-app browsers
+    // 4. In-app browsers
     var ua = navigator.userAgent || '';
     if (/Instagram/i.test(ua)) return 'instagram';
     if (/musical_ly|BytedanceWebview|TikTok/i.test(ua)) return 'tiktok';
@@ -125,7 +132,7 @@
       target.searchParams.set('utm_source', detected);
     }
 
-    if (!target.searchParams.has('from') && detected !== 'direct') {
+    if (!target.searchParams.has('from')) {
       target.searchParams.set('from', detected);
     }
 
