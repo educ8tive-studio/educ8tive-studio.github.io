@@ -3,6 +3,57 @@
     return /^(utm_|fbclid|gclid|gbraid|wbraid|igshid|msclkid|dclid|ttclid|li_fat_id|twclid|sccid|epik|mc_|mkt_tok|ref|source|medium|campaign|content|term|keyword|from)$/i.test(key);
   }
 
+  function cleanSource(raw) {
+    if (!raw) return '';
+    var val = String(raw).trim().toLowerCase();
+
+    var host = val;
+    try {
+      var withProto = /^https?:\/\//.test(val) ? val : 'https://' + val;
+      if (val.indexOf('.') !== -1 || val.indexOf('://') !== -1) {
+        host = new URL(withProto).hostname;
+      }
+    } catch (e) {}
+
+    host = host.replace(/^(www|m|l|lm|mobile)\./, '');
+
+    var known = [
+      ['google.', 'google'],
+      ['instagram.com', 'instagram'],
+      ['tiktok.com', 'tiktok'],
+      ['facebook.com', 'facebook'],
+      ['fb.com', 'facebook'],
+      ['youtube.com', 'youtube'],
+      ['youtu.be', 'youtube'],
+      ['linkedin.com', 'linkedin'],
+      ['lnkd.in', 'linkedin'],
+      ['t.co', 'x'],
+      ['twitter.com', 'x'],
+      ['x.com', 'x'],
+      ['reddit.com', 'reddit'],
+      ['pinterest.', 'pinterest'],
+      ['snapchat.com', 'snapchat'],
+      ['bing.com', 'bing'],
+      ['duckduckgo.com', 'duckduckgo']
+    ];
+
+    for (var i = 0; i < known.length; i++) {
+      if (host === known[i][0] || host.indexOf(known[i][0]) !== -1) {
+        return known[i][1];
+      }
+    }
+
+    if (host.indexOf('.') !== -1) {
+      var parts = host.split('.');
+      if (parts.length >= 3 && parts[parts.length - 1].length === 2 && parts[parts.length - 2].length <= 3) {
+        return parts[parts.length - 3];
+      }
+      return parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+    }
+
+    return val;
+  }
+
   function inferSource(params) {
     // 1. Click IDs
     if (params.has('fbclid')) return 'facebook';
@@ -15,41 +66,18 @@
     if (params.has('sccid')) return 'snapchat';
     if (params.has('epik')) return 'pinterest';
 
-    // 2. Referrer domain mapped to clean names
+    // 2. Referrer domain cleaned to bare name
     if (document.referrer) {
       try {
-        var host = new URL(document.referrer).hostname.replace(/^www\./, '').toLowerCase();
-        var known = [
-          ['google.', 'google'],
-          ['instagram.com', 'instagram'],
-          ['tiktok.com', 'tiktok'],
-          ['facebook.com', 'facebook'],
-          ['fb.com', 'facebook'],
-          ['youtube.com', 'youtube'],
-          ['youtu.be', 'youtube'],
-          ['linkedin.com', 'linkedin'],
-          ['lnkd.in', 'linkedin'],
-          ['t.co', 'x'],
-          ['twitter.com', 'x'],
-          ['x.com', 'x'],
-          ['reddit.com', 'reddit'],
-          ['pinterest.', 'pinterest'],
-          ['snapchat.com', 'snapchat'],
-          ['bing.com', 'bing'],
-          ['duckduckgo.com', 'duckduckgo']
-        ];
-
-        for (var i = 0; i < known.length; i++) {
-          if (host.indexOf(known[i][0]) !== -1) return known[i][1];
-        }
-
-        if (host && host !== window.location.hostname.replace(/^www\./, '').toLowerCase()) {
-          return host;
+        var refHost = new URL(document.referrer).hostname.replace(/^www\./, '').toLowerCase();
+        var selfHost = window.location.hostname.replace(/^www\./, '').toLowerCase();
+        if (refHost && refHost !== selfHost) {
+          return cleanSource(document.referrer);
         }
       } catch (e) {}
     }
 
-    // 3. In-app browsers (often strip document.referrer)
+    // 3. In-app browsers
     var ua = navigator.userAgent || '';
     if (/Instagram/i.test(ua)) return 'instagram';
     if (/musical_ly|BytedanceWebview|TikTok/i.test(ua)) return 'tiktok';
@@ -64,9 +92,11 @@
   function redirect(destination) {
     var target = new URL(destination, window.location.href);
     var current = new URLSearchParams(window.location.search);
+    var sourceKeys = { utm_source: true, ref: true, source: true, from: true };
     var aliases = {
       from: 'utm_source',
       source: 'utm_source',
+      ref: 'utm_source',
       medium: 'utm_medium',
       campaign: 'utm_campaign',
       term: 'utm_term',
@@ -74,19 +104,29 @@
     };
 
     for (var pair of current.entries()) {
-      var mappedKey = aliases[pair[0].toLowerCase()];
+      var key = pair[0];
+      var val = pair[1];
+      var lowerKey = key.toLowerCase();
+      var cleanVal = sourceKeys[lowerKey] ? cleanSource(val) : val;
+      var mappedKey = aliases[lowerKey];
 
       if (mappedKey && !target.searchParams.has(mappedKey)) {
-        target.searchParams.append(mappedKey, pair[1]);
+        target.searchParams.set(mappedKey, cleanVal);
       }
 
-      if (keepTrackingKey(pair[0]) && !target.searchParams.has(pair[0])) {
-        target.searchParams.append(pair[0], pair[1]);
+      if (keepTrackingKey(key) && !target.searchParams.has(key)) {
+        target.searchParams.set(key, cleanVal);
       }
     }
 
+    var detected = inferSource(current);
+
     if (!target.searchParams.has('utm_source')) {
-      target.searchParams.set('utm_source', inferSource(current));
+      target.searchParams.set('utm_source', detected);
+    }
+
+    if (!target.searchParams.has('from') && detected !== 'direct') {
+      target.searchParams.set('from', detected);
     }
 
     window.location.replace(target.toString());
